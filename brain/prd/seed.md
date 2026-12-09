@@ -33,9 +33,9 @@ reproduce.
 
 ## Principles
 
-- **Built for agents.** Every command answers in JSON and never asks a
-  question. A person can use it, but nothing is designed for a person
-  at the cost of an agent.
+- **Built for agents, readable by people.** An agent gets JSON from
+  every command, and no command ever asks a question. A person who runs
+  the same command in a terminal gets the same result in plain words.
 - **It drives and captures, nothing else.** Putting the app in a state,
   and what happens to the images afterwards, belong to the workflow
   around it.
