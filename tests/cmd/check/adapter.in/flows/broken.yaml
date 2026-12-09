@@ -1,0 +1,8 @@
+adapter: web
+steps:
+  - open: /settings
+  - tap: { label: "Delete account" }
+  - wait: { label: "Are you sure?" }
+  - type: { id: "confirm-input", text: "DELETE" }
+  - capture: delete-confirmed
+  - swipe: left

@@ -14,10 +14,6 @@ use crate::words;
 pub const FILE: &str = "shottie.yaml";
 const TEMPLATE: &str = include_str!("../templates/shottie.yaml");
 
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "check and run read it, in part 001")
-)]
 pub struct Config {
     /// The folder holding shottie.yaml.
     pub root: PathBuf,

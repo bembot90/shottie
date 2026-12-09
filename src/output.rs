@@ -43,6 +43,7 @@ pub fn text(lines: &[Line]) -> String {
                 Mark::Done => paint(GOOD, Color::Green).apply_to("◆"),
                 Mark::Failed => paint(BAD, Color::Red).apply_to("■"),
                 Mark::Hint => paint(ACCENT, Color::Blue).apply_to(">"),
+                Mark::Detail => Style::new().apply_to(" "),
             };
             format!("{mark} {line}")
         })

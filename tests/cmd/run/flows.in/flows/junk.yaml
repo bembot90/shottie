@@ -1,0 +1,3 @@
+adapter: garbage
+steps:
+  - open: /settings

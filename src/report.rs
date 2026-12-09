@@ -37,6 +37,8 @@ pub enum Mark {
     Done,
     Failed,
     Hint,
+    /// A detail under a line, after a two-space indent.
+    Detail,
 }
 
 pub type Line = (Mark, String);
@@ -87,6 +89,58 @@ impl Report for Init {
     }
     fn lines(&self) -> Vec<Line> {
         words::init(self)
+    }
+}
+
+/// `check` compared a flow against its adapter.
+#[derive(Serialize)]
+pub struct Check {
+    pub ok: bool,
+    pub flow: String,
+    /// Left out when the flow couldn't be read.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub adapter: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub problems: Vec<Problem>,
+}
+
+impl Report for Check {
+    fn ok(&self) -> bool {
+        self.ok
+    }
+    fn lines(&self) -> Vec<Line> {
+        words::check(&self.flow, self.adapter.as_deref(), &self.problems)
+    }
+}
+
+/// `run` ran each flow it was given, in order.
+#[derive(Serialize)]
+pub struct Run {
+    pub ok: bool,
+    pub flows: Vec<FlowRun>,
+}
+
+/// One flow's part of a run.
+#[derive(Serialize)]
+pub struct FlowRun {
+    pub flow: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub adapter: Option<String>,
+    pub ok: bool,
+    pub captures: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub problems: Vec<Problem>,
+    /// Whether it passed its check and went to the adapter.
+    #[serde(skip)]
+    pub ran: bool,
+}
+
+impl Report for Run {
+    fn ok(&self) -> bool {
+        self.ok
+    }
+    fn lines(&self) -> Vec<Line> {
+        self.flows.iter().flat_map(words::run).collect()
     }
 }
 

@@ -69,9 +69,9 @@ pub fn valid_name(s: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 
-/// The flow named `name`, or every problem its file has, each step's with
-/// its number.
-pub fn load(config: &Config, name: &str) -> Result<Flow, Vec<Problem>> {
+/// The flow named `name`, with the steps it could read and a problem, with
+/// its number, for each step it couldn't; or why it couldn't be read at all.
+pub fn load(config: &Config, name: &str) -> Result<(Flow, Vec<Problem>), Vec<Problem>> {
     if !valid_name(name) {
         return Err(vec![Problem::new(words::BAD_FLOW_NAME)]);
     }
@@ -95,15 +95,12 @@ pub fn load(config: &Config, name: &str) -> Result<Flow, Vec<Problem>> {
             }),
         }
     }
-    if problems.is_empty() {
-        Ok(Flow {
-            name: name.into(),
-            adapter: written.adapter,
-            steps,
-        })
-    } else {
-        Err(problems)
-    }
+    let flow = Flow {
+        name: name.into(),
+        adapter: written.adapter,
+        steps,
+    };
+    Ok((flow, problems))
 }
 
 fn step(value: Value) -> Result<Step, Problem> {
@@ -152,7 +149,9 @@ mod tests {
 
     use super::*;
 
-    fn load_text(tag: &str, name: &str, text: &str) -> io::Result<Result<Flow, Vec<Problem>>> {
+    /// What `load` gives for a flow file holding `text`: the flow, when it
+    /// could be read, and its problems.
+    fn load_text(tag: &str, name: &str, text: &str) -> io::Result<(Option<Flow>, Vec<Problem>)> {
         let flows = env::temp_dir().join(format!("shottie-{tag}-{}", process::id()));
         fs::create_dir_all(&flows)?;
         fs::write(flows.join("f.yaml"), text)?;
@@ -162,7 +161,7 @@ mod tests {
             output: flows.clone(),
             adapters: BTreeMap::new(),
         };
-        let loaded = load(&config, name);
+        let loaded = load(&config, name).map_or_else(|p| (None, p), |(f, p)| (Some(f), p));
         fs::remove_dir_all(&flows)?;
         Ok(loaded)
     }
@@ -179,7 +178,9 @@ steps:
   - type: { id: "confirm-input", text: "DELETE" }
   - tap: { point: { x: 640, y: 512 } }
 "#;
-        let flow = load_text("steps", "f", text)?.map_err(|p| format!("{p:?}"))?;
+        let (flow, problems) = load_text("steps", "f", text)?;
+        assert_eq!(problems, []);
+        let flow = flow.ok_or("not read")?;
         assert_eq!((flow.name.as_str(), flow.adapter.as_str()), ("f", "web"));
         assert_eq!(
             serde_json::to_string(&flow.steps)?,
@@ -196,9 +197,10 @@ steps:
     }
 
     #[test]
-    fn a_broken_flow_gives_every_problem_with_its_step() -> io::Result<()> {
+    fn a_broken_flow_gives_every_problem_with_its_step() -> Result<(), Box<dyn std::error::Error>> {
         let text = "adapter: web\nsteps:\n  - swipe: left\n  - tap: { label: a, id: b }\n  - type: { text: x }\n";
-        let problems = load_text("broken", "f", text)?.err().unwrap_or_default();
+        let (flow, problems) = load_text("broken", "f", text)?;
+        assert_eq!(flow.ok_or("not read")?.adapter, "web");
         assert_eq!(problems.len(), 3, "{problems:?}");
         assert_eq!(
             problems[0],
@@ -219,10 +221,10 @@ steps:
     #[test]
     fn names_that_leave_their_folder_are_refused() -> io::Result<()> {
         for name in ["a/b", ".."] {
-            let problems = load_text("name", name, "")?.err().unwrap_or_default();
+            let problems = load_text("name", name, "")?.1;
             assert_eq!(problems, [Problem::new(words::BAD_FLOW_NAME)]);
             let text = format!("adapter: web\nsteps:\n  - capture: \"{name}\"\n");
-            let problems = load_text("capture", "f", &text)?.err().unwrap_or_default();
+            let problems = load_text("capture", "f", &text)?.1;
             assert_eq!(
                 problems,
                 [Problem {

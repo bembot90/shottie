@@ -1,0 +1,7 @@
+adapter: web
+steps:
+  - open: /inbox
+  - capture: list
+  - wait: { label: "Inbox" }
+  - tap: { label: "missing" }
+  - capture: compose

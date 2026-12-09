@@ -1,0 +1,6 @@
+flows: flows
+output: captures
+adapters:
+  web: node fake-adapter.js
+  garbage: node fake-adapter.js --garbage
+  no-image: node fake-adapter.js --no-image

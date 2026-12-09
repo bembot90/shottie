@@ -42,12 +42,13 @@ something that isn't the expected JSON, the problem is `adapter <name>
 gave no usable answer to <verb>`, followed by `: ` and the last line of
 its standard error when there is one.
 
-**check** (`shottie check <flow>`). In order, stopping at the first
-stage that has problems:
+**check** (`shottie check <flow>`). In order, stopping when the config
+or the flow's file can't be read; otherwise its problems and the
+adapter's are reported together, by step, as the check page shows:
 
 1. Find the config.
-2. Load the flow (`flow::load`), which returns every problem in the
-   file.
+2. Load the flow (`flow::load`), which returns the steps it could read
+   and every problem in the file.
 3. Look the flow's adapter up in the config. Missing: `adapter <name>
    is not in shottie.yaml`, with the hint `add <name> under adapters in
    shottie.yaml`.
