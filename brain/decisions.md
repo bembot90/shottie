@@ -103,3 +103,16 @@ first changes, shottie adds one and treats an adapter that states none
 as speaking version 1. Weighed against adding it now, as tinyfleet's
 adapters have. Why: it costs a field in every adapter and a refusal
 nobody can hit, and adding it later breaks nothing. In: the MVP's spec.
+
+## run-progress-from-shottie
+
+2026-12-10. While `run` runs, a person's terminal shows tinyfleet's
+spinner with the flow's name and its place in the run, drawn from what
+shottie knows itself, and each flow's block as it ends. Weighed against
+showing the adapter's standard error live, and against adapters
+reporting each step as it ends, which would change the adapter contract.
+Why: the wait a person feels is a run of flows with no word from
+shottie, which this ends with no change to any adapter. The spinner is
+tinyfleet's, weighed against a shottie-only diamond or shutter, so
+Alberto's two CLIs keep one voice. In: `spec/run-progress.md`, the run
+page's while-it-runs frame.
