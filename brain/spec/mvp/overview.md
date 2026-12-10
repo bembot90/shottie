@@ -1,6 +1,6 @@
 # MVP
 
-Status: approved
+Status: built
 
 The first shottie: a CLI that checks and runs flows through adapters, a
 Playwright adapter for web apps, and the two references an agent builds

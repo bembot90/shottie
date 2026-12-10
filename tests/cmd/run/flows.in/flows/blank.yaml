@@ -1,0 +1,4 @@
+adapter: no-image
+steps:
+  - open: /settings
+  - capture: empty

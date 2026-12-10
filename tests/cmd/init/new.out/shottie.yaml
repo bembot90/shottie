@@ -1,0 +1,15 @@
+# Read by every shottie command.
+# Found from the current folder upwards.
+
+# Where the flow files live: one file per flow.
+flows: shottie/flows
+
+# Where the images go:
+#   <output>/<flow>/<capture>.png
+output: shottie/captures
+
+# The adapters this project uses. A flow names
+# one in its "adapter:" line. The value is the
+# command that starts it, with its own options.
+adapters:
+  web: shottie-playwright --base-url http://localhost:3000
