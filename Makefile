@@ -1,4 +1,4 @@
-# The commands used every day. Each target only runs what cargo already
+# The commands used every day. Each target only runs what cargo and node already
 # does; `make` alone lists them.
 
 CARGO ?= cargo
@@ -14,6 +14,7 @@ build: ## Build shottie (target/debug/shottie)
 
 test: ## Run every test
 	$(CARGO) test
+	cd adapters/playwright && { [ -d node_modules ] || npm ci; } && node --test
 
 lint: ## Run clippy, warnings denied
 	$(CARGO) clippy --all-targets
