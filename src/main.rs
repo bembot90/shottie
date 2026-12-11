@@ -72,9 +72,29 @@ fn main() -> ExitCode {
         } => match config::find(&here) {
             Ok(config) => {
                 let folder = folder.map_or_else(|| config.output.clone(), |f| here.join(f));
-                let flows: Vec<_> = flows.iter().map(|f| run(&config, f, &folder)).collect();
-                let ok = flows.iter().all(|f| f.ok);
-                output::print(&Run { ok, flows }, cli.json)
+                // In text, a spinner shows each flow as it runs, then its block replaces it.
+                let text = output::shows_text(cli.json);
+                let total = flows.len();
+                let flows: Vec<_> = (1..)
+                    .zip(&flows)
+                    .map(|(n, name)| {
+                        let work = || run(&config, name, &folder);
+                        if text {
+                            output::live(words::running(name, n, total), work)
+                        } else {
+                            work()
+                        }
+                    })
+                    .collect();
+                let report = Run {
+                    ok: flows.iter().all(|f| f.ok),
+                    flows,
+                };
+                if text {
+                    output::exit_code(&report)
+                } else {
+                    output::print(&report, cli.json)
+                }
             }
             Err(problem) => refuse(problem),
         },

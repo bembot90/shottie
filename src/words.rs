@@ -104,6 +104,17 @@ pub fn check(flow: &str, adapter: Option<&str>, problems: &[Problem]) -> Vec<Lin
     lines
 }
 
+/// What the spinner says while a flow runs: with several, its place in the
+/// run.
+pub fn running(flow: &str, n: usize, total: usize) -> String {
+    let place = if total > 1 {
+        format!(", {n} of {total}")
+    } else {
+        String::new()
+    };
+    format!("running {flow} flow{place}")
+}
+
 /// How one flow's run went, then the images it captured.
 pub fn run(entry: &FlowRun) -> Vec<Line> {
     if !entry.ran {
@@ -228,6 +239,12 @@ mod tests {
   step 6  unknown step swipe
           supported: open, tap, type, wait, capture"
         );
+    }
+
+    #[test]
+    fn the_spinner_names_the_flow_and_its_place_among_several() {
+        assert_eq!(running("settings", 1, 1), "running settings flow");
+        assert_eq!(running("inbox", 2, 2), "running inbox flow, 2 of 2");
     }
 
     #[test]

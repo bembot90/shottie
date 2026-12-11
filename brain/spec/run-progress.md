@@ -1,6 +1,6 @@
 # run progress
 
-Status: approved
+Status: built
 
 Bead: shot-4ow. Kind: `behaviour`. It changes the MVP's run page, on
 Alberto's ruling of 2026-12-10.

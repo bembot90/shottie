@@ -140,7 +140,16 @@ impl Report for Run {
         self.ok
     }
     fn lines(&self) -> Vec<Line> {
-        self.flows.iter().flat_map(words::run).collect()
+        self.flows.iter().flat_map(Report::lines).collect()
+    }
+}
+
+impl Report for FlowRun {
+    fn ok(&self) -> bool {
+        self.ok
+    }
+    fn lines(&self) -> Vec<Line> {
+        words::run(self)
     }
 }
 
