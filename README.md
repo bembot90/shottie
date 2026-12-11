@@ -1,5 +1,11 @@
 # shottie
 
+**Archived on 10 December 2026.** No more work is planned here: for the
+apps shottie was built for, the driver's own script (a Playwright file,
+or Marionette commands for Flutter) does the job with less in the way.
+The reasons are in `brain/decisions.md`, under `archived`. What follows
+describes the tool as it was left, and it still works.
+
 Shottie captures screenshots of an app's screens and states. It reads
 flow files, each a list of steps that reaches some screens, hands each
 flow to an adapter that drives the app, and writes the images to a

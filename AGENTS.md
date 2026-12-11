@@ -3,6 +3,9 @@ Figma: https://www.figma.com/design/KOX3tKDhFAENPMMurhBrcD/shottie
 
 # The project
 
+**Shottie is archived** (2026-12-10, `brain/decisions.md#archived`): no
+work starts here unless Alberto reopens it.
+
 Shottie is a command-line tool that captures screenshots of an app's
 screens and states, built for AI agents to use at a developer's request.
 It reads flow files, hands each flow to an adapter that drives the app,

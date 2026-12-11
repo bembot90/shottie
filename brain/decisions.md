@@ -116,3 +116,43 @@ shottie, which this ends with no change to any adapter. The spinner is
 tinyfleet's, weighed against a shottie-only diamond or shutter, so
 Alberto's two CLIs keep one voice. In: `spec/run-progress.md`, the run
 page's while-it-runs frame.
+
+## archived
+
+2026-12-10. Shottie is archived: no more work is planned on it. Why:
+for each kind of app it was built for, the driver's own script does the
+job better. A web app's journeys are a Playwright file run by
+Playwright's own runner: it replays without a model, reports which
+journey failed as JSON and takes a saved session, and it can hover,
+scroll, run at phone size or in dark mode and mock server responses,
+none of which shottie's five steps express. A Flutter app's journeys
+are a list of Marionette commands (LeanCode's driver for a running
+debug app) with a short helper that waits for an element and stops at
+the first failure, which is all a Marionette adapter would have been.
+What shottie added was one format across drivers and a fixed result for
+something downstream to consume, and no project of Alberto's needs
+either: sending the images anywhere is a non-goal in the seed. Every
+journey that needs a step outside the vocabulary would grow it and
+every adapter, the thin-layer risk `notes/comp-analysis/` named.
+Weighed against building Maestro and Marionette adapters, the work this
+decision came out of, and against flows that point at a driver's own
+script (`steps-in-own-vocabulary`). The capturing moves into tinytown's
+rework of its end-to-end tests, with Marionette used directly. In:
+`README.md`, `AGENTS.md`.
+
+What the Marionette trial on tinytown showed, for that rework
+(`marionette_cli` and `marionette_flutter` 1.0.0, on web in headless
+Chrome, signed out): the app needs the package and
+`MarionetteBinding.ensureInitialized()` before it starts, in debug
+only. A command takes 0.2 to 0.4 seconds. `take-screenshots --output`
+writes a PNG at the exact path given. `tap` by text and by point work
+with no semantics labels. A missing element exits 1 at once, with
+`Element matching {text: ...} not found` on standard error, so waiting
+is the caller's. `hot-restart` failed with a debug-service error and
+left the app unreachable until `flutter run` was started again. The CLI
+has no command to open a route and none to call an app's own registered
+actions; the MCP server has the second. Not tried: Android, iOS, typing
+into a field, a Key, and signed-in screens, because the sandbox's
+seeded password sign-in was refused from inside the app
+(`operation-not-allowed`) while the auth emulator took the same
+credentials directly.
